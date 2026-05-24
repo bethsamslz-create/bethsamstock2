@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Bethsam Stock</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial, sans-serif;
+}
+
+body{
+    background: linear-gradient(135deg,#6a0dad,#b266ff);
+    min-height:100vh;
+    padding:20px;
+    color:#fff;
+}
+
+.container{
+    max-width:1200px;
+    margin:auto;
+}
+
+h1{
+    text-align:center;
+    margin-bottom:25px;
+    font-size:38px;
+}
+
+.card{
+    background: rgba(255,255,255,0.12);
+    backdrop-filter: blur(10px);
+    border-radius:20px;
+    padding:20px;
+    margin-bottom:20px;
+    box-shadow:0 8px 20px rgba(0,0,0,0.2);
+}
+
+h2{
+    margin-bottom:15px;
+    color:#fff;
+}
+
+input, button, select{
+    width:100%;
+    padding:12px;
+    border:none;
+    border-radius:12px;
+    margin-top:10px;
+    font-size:16px;
+}
+
+input, select{
+    background:#fff;
+}
+
+button{
+    background:#7b2cff;
+    color:#fff;
+    cursor:pointer;
+    font-weight:bold;
+    transition:0.3s;
+}
+
+button:hover{
+    background:#5d11d6;
+}
+
+.grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:20px;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:15px;
+    background:#fff;
+    color:#333;
+    border-radius:10px;
+    overflow:hidden;
+}
+
+table th{
+    background:#7b2cff;
+    color:#fff;
+    padding:10px;
+}
+
+table td{
+    padding:10px;
+    text-align:center;
+    border-bottom:1px solid #ddd;
+}
+
+.relatorio{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+    gap:15px;
+    margin-top:15px;
+}
+
+.box{
+    background:#fff;
+    color:#333;
+    padding:20px;
+    border-radius:15px;
+    text-align:center;
+}
+
+.box h3{
+    margin-bottom:10px;
+    color:#7b2cff;
+}
+
+@media(max-width:768px){
+    .grid{
+        grid-template-columns:1fr;
+    }
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<h1>Bethsam Stock</h1>
+
+<div class="grid">
+
+<!-- CONTROLE DE ESTOQUE -->
+<div class="card">
+<h2>Controle de Estoque</h2>
+
+<input type="text" id="produto" placeholder="Nome do produto">
+<input type="number" id="quantidade" placeholder="Quantidade">
+<select id="tipo">
+<option value="Entrada">Entrada</option>
+<option value="Saída">Saída</option>
+</select>
+
+<button onclick="adicionarEstoque()">Salvar Movimento</button>
+
+<table>
+<thead>
+<tr>
+<th>Produto</th>
+<th>Quantidade</th>
+<th>Tipo</th>
+</tr>
+</thead>
+
+<tbody id="tabelaEstoque"></tbody>
+</table>
+</div>
+
+<!-- CALCULADORA -->
+<div class="card">
+<h2>Calculadora de Precificação</h2>
+
+<input type="number" id="materiais" placeholder="Valor dos materiais R$">
+<input type="number" id="horas" placeholder="Horas trabalhadas">
+<input type="number" id="valorHora" placeholder="Valor por hora R$">
+<input type="number" id="lucro" placeholder="% de lucro">
+
+<button onclick="calcularPreco()">Calcular Preço</button>
+
+<div class="relatorio">
+
+<div class="box">
+<h3>Custo Total</h3>
+<p id="custo">R$ 0,00</p>
+</div>
+
+<div class="box">
+<h3>Lucro</h3>
+<p id="valorLucro">R$ 0,00</p>
+</div>
+
+<div class="box">
+<h3>Preço Final</h3>
+<p id="precoFinal">R$ 0,00</p>
+</div>
+
+</div>
+</div>
+
+</div>
+
+<!-- RELATÓRIO -->
+<div class="card">
+<h2>Relatório Mensal</h2>
+
+<div class="relatorio">
+
+<div class="box">
+<h3>Total Entradas</h3>
+<p id="totalEntradas">0</p>
+</div>
+
+<div class="box">
+<h3>Total Saídas</h3>
+<p id="totalSaidas">0</p>
+</div>
+
+<div class="box">
+<h3>Total em Estoque</h3>
+<p id="saldoEstoque">0</p>
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+let entradas = 0;
+let saidas = 0;
+
+function adicionarEstoque(){
+
+    let produto = document.getElementById("produto").value;
+    let quantidade = parseInt(document.getElementById("quantidade").value);
+    let tipo = document.getElementById("tipo").value;
+
+    if(produto === "" || isNaN(quantidade)){
+        alert("Preencha todos os campos");
+        return;
+    }
+
+    let tabela = document.getElementById("tabelaEstoque");
+
+    let linha = `
+    <tr>
+        <td>${produto}</td>
+        <td>${quantidade}</td>
+        <td>${tipo}</td>
+    </tr>
+    `;
+
+    tabela.innerHTML += linha;
+
+    if(tipo === "Entrada"){
+        entradas += quantidade;
+    }else{
+        saidas += quantidade;
+    }
+
+    atualizarRelatorio();
+
+    document.getElementById("produto").value = "";
+    document.getElementById("quantidade").value = "";
+
+}
+
+function atualizarRelatorio(){
+
+    document.getElementById("totalEntradas").innerText = entradas;
+
+    document.getElementById("totalSaidas").innerText = saidas;
+
+    document.getElementById("saldoEstoque").innerText = entradas - saidas;
+
+}
+
+function calcularPreco(){
+
+    let materiais = parseFloat(document.getElementById("materiais").value) || 0;
+
+    let horas = parseFloat(document.getElementById("horas").value) || 0;
+
+    let valorHora = parseFloat(document.getElementById("valorHora").value) || 0;
+
+    let lucro = parseFloat(document.getElementById("lucro").value) || 0;
+
+    let maoDeObra = horas * valorHora;
+
+    let custoTotal = materiais + maoDeObra;
+
+    let valorLucro = custoTotal * (lucro / 100);
+
+    let precoFinal = custoTotal + valorLucro;
+
+    document.getElementById("custo").innerText =
+    "R$ " + custoTotal.toFixed(2);
+
+    document.getElementById("valorLucro").innerText =
+    "R$ " + valorLucro.toFixed(2);
+
+    document.getElementById("precoFinal").innerText =
+    "R$ " + precoFinal.toFixed(2);
+
+}
+
+</script>
+
+</body>
+</html>
